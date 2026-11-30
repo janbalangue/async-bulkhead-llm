@@ -6,8 +6,8 @@ Only the latest release receives security fixes.
 
 | Version | Supported |
 |---------|-----------|
-| 3.19.0  | ✅        |
-| < 3.19.0 | ❌       |
+| 3.19.1  | ✅        |
+| < 3.19.1 | ❌       |
 
 ---
 

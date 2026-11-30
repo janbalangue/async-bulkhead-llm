@@ -7,6 +7,63 @@ and adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [3.19.1] - 2026-11-29
+
+Packaging release. No runtime code, public API, or dependency changed; no
+upgrade action is required. The published tarball no longer carries files
+that the build did not produce.
+
+### Fixed
+
+* **Published tarballs contained copies of build files.** 3.18.0 through
+  3.19.0 shipped files under `dist/cjs/` that are not part of the build:
+  numbered copies of real files, such as `adaptive 2.cjs` and
+  `profiles.cjs 4.map`. 3.18.0 had 4 of them, 3.18.1 had 6, 3.18.2 had 12,
+  and 3.19.0 had 28. No file in the package refers to them, so they were
+  never loaded. In 3.19.0, two of them differed from the files they copied:
+  `reconfigurable-bulkhead 2.cjs` and its source map.
+
+  `npm run build` never emptied `dist/`, and `"files": ["dist"]` publishes
+  whatever that folder holds, so a file left there by an earlier build went
+  out with the next release. The copies have the numbered names macOS gives
+  a duplicate, and the releases were built in a checkout inside a folder
+  that iCloud Drive syncs. What creates them was not reproduced: two
+  rebuilds over an existing `dist/` created none.
+
+  `npm run build` now removes `dist/` before it compiles, and `npm pack` and
+  `npm publish` check the file list before they write a tarball.
+
+### Changed
+
+* **`npm run build` starts from an empty `dist/`.** A new `clean` script
+  removes the folder, and `build` runs it first. The output of a source
+  module that has since been deleted no longer survives a rebuild either.
+
+### Added
+
+* **`npm run verify:pack`.** `verify-pack.mjs` asks npm which files it would
+  publish and fails unless they are exactly the six build outputs of each
+  module under `src/` plus `package.json`, `README.md`, `LICENSE`, and
+  `CHANGELOG.md`. It names every file that does not belong and every file
+  that is missing. `prepack` runs it after the build, so `npm pack` and
+  `npm publish` stop before they write a tarball that fails it, and the pack
+  step in CI runs it the same way. Run against the `dist/` folder the 3.19.0
+  builds had left, it failed and named the 43 copies the folder held by then.
+
+* **Updated the security support matrix.** `SECURITY.md` now identifies
+  3.19.1 as the only supported release.
+
+### Compatibility
+
+* No API, runtime behavior, or dependency changes for consumers. The
+  published tarball has 238 files, down from 266. It differs from 3.19.0 in
+  the 28 removed files, `CHANGELOG.md`, and `package.json`, where the version
+  and the build scripts changed. Every other file is byte-identical.
+* The file-list check reads the JSON that `npm pack --dry-run` prints, which
+  is an array on npm 10 and an object on npm 12. It was run on both.
+
+---
+
 ## [3.19.0] - 2026-11-27
 
 Raises the minimum Node.js version to 22, which is why this is a minor
